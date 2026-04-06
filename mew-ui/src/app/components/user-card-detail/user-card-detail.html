@@ -1,17 +1,54 @@
-<h3>{{ user?.id }}</h3>
-<h4>{{ user?.firstName }}</h4>
-<h4>{{ user?.lastName }}</h4>
-<h4>{{ user?.dob }}</h4>
-<h4>{{ user?.email }}</h4>
-<h4>{{ user?.gamertag }}</h4>
-<!-- <h4>{{ user?.consoleId }}</h4> -->
-<h4>{{ user?.aboutUser }}</h4>
+<article class="profile-card">
+  <div class="profile-card__header">
+    <div class="profile-card__title-group">
+      <p class="profile-card__eyebrow">Profile #{{ user?.userId }}</p>
+      <h3>{{ user?.firstName }} {{ user?.lastName }}</h3>
+      <p class="profile-card__gamertag">{{ user?.gamertag }}</p>
+    </div>
 
-@for (game of games(); track gameService.trackGameById($index, game)) {
-    @if (user?.gameIds?.includes(game.gameId!)) {
-        <app-game-card [game]="game"></app-game-card>
+    <span class="profile-card__console">{{ getConsoleLabel(user?.consoleId) }}</span>
+  </div>
+
+  <div class="profile-card__meta">
+    <div class="meta-item">
+      <span class="meta-item__label">Email</span>
+      <span class="meta-item__value">{{ user?.email }}</span>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-item__label">Birthday</span>
+      <span class="meta-item__value">{{ user?.dob }}</span>
+    </div>
+
+    <div class="meta-item">
+      <span class="meta-item__label">Tracked Games</span>
+      <span class="meta-item__value">{{ getGameCount() }}</span>
+    </div>
+  </div>
+
+  <div class="profile-card__about">
+    <p class="profile-card__about-label">About</p>
+    <p>
+      {{ user?.aboutUser || 'Open to new teammates, fresh sessions, and a better squad fit.' }}
+    </p>
+  </div>
+
+  <div class="profile-card__games">
+    <div class="profile-card__games-header">
+      <h4>Game Library</h4>
+      <span>{{ getGameCount() }} selected</span>
+    </div>
+
+    @if (getGameCount() > 0) {
+      <div class="profile-card__chips">
+        @for (game of games(); track gameService.trackGameById($index, game)) {
+          @if (user?.gameIds?.includes(game.gameId!)) {
+            <app-game-card [game]="game"></app-game-card>
+          }
+        }
+      </div>
+    } @else {
+      <p class="profile-card__empty">No games are attached to this profile yet.</p>
     }
-} @empty {
-    <h4>No games associated.</h4>
-}
-
+  </div>
+</article>

@@ -1,59 +1,46 @@
-# MewUi
+# GamerMatch Angular App
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.8.
+This is the Angular 20 application for GamerMatch.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- WSU-domain authentication flow
+- swipe-style discover deck
+- mutual-match inbox
+- direct messaging between matched players
+- editable gamer profiles
 
-```bash
-ng serve
-```
+## Development
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Recommended:
 
-## Code scaffolding
+- Node.js 22 LTS
+- npm 10+
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Install dependencies:
 
 ```bash
-ng generate --help
+npm install
 ```
 
-## Building
-
-To build the project run:
+Run the app with the API proxy:
 
 ```bash
-ng build
+ng serve --proxy-config proxy.conf.json
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open:
 
-## Running unit tests
+- `http://127.0.0.1:4200`
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Checks
 
 ```bash
-ng test
+./node_modules/.bin/tsc -p tsconfig.app.json --noEmit
+./node_modules/.bin/ngc -p tsconfig.app.json
 ```
 
-## Running end-to-end tests
+## Notes
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- The UI proxies `/GamerMatch` requests to the Spring Boot backend on port `8080`.
+- The database and backend must already be running for the full product flow.

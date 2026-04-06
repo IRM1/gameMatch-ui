@@ -1,30 +1,124 @@
+<div class="dashboard-shell">
+  <section class="hero panel fade-up">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">MEW Industries</p>
+      <h1>GamerMatch Control Center</h1>
+      <p class="hero__lead">
+        A cleaner, sharper hub for managing gamer profiles, browsing shared libraries,
+        and keeping your matchmaking roster ready for action.
+      </p>
+      <div class="hero__actions">
+        <button type="button" class="hero__button hero__button--primary" (click)="refreshDashboard()">
+          Refresh roster
+        </button>
+        <a class="hero__button hero__button--ghost" href="http://127.0.0.1:8080/GamerMatch/users" target="_blank" rel="noreferrer">
+          Open API feed
+        </a>
+      </div>
+    </div>
 
-<body>
+    <div class="hero__stats">
+      <article class="stat-card">
+        <span class="stat-card__label">Profiles</span>
+        <strong>{{ profileCount() }}</strong>
+        <p>Active local profiles ready to match.</p>
+      </article>
 
-<h1>User Dashboard</h1>
+      <article class="stat-card">
+        <span class="stat-card__label">Games</span>
+        <strong>{{ libraryCount() }}</strong>
+        <p>Total titles available in the shared catalog.</p>
+      </article>
 
-<app-user-card></app-user-card>
+      <article class="stat-card">
+        <span class="stat-card__label">Selections</span>
+        <strong>{{ totalSelections() }}</strong>
+        <p>Game picks attached across all user profiles.</p>
+      </article>
 
-<app-user-form-component (userAdded)="refreshDashboard()"></app-user-form-component>
+      <article class="stat-card">
+        <span class="stat-card__label">Power Users</span>
+        <strong>{{ highActivityProfiles() }}</strong>
+        <p>Profiles with four or more tracked games.</p>
+      </article>
+    </div>
+  </section>
 
-<app-update-user-form-component (userUpdated)="refreshDashboard()"></app-update-user-form-component>
+  <section class="workspace">
+    <div class="workspace__main panel fade-up">
+      <div class="section-heading">
+        <div>
+          <p class="section-heading__eyebrow">Roster</p>
+          <h2>Discover Player Profiles</h2>
+        </div>
+        <p class="section-heading__body">
+          Browse every profile in the current database, including console preference,
+          contact information, and selected games.
+        </p>
+      </div>
 
-<label for="deleteUserId">User ID to Delete:</label>
-<input #deleteUserId id="deleteUserId" type="text" />
-<button
-    class="btn btn-info"
-    type="button"
-    (click)="deleteUser(+deleteUserId.value); deleteUserId.value='';"
-    aria-label="Delete user">
-    Delete User
-</button>
+      <app-user-card></app-user-card>
+    </div>
 
-<!-- <button
-    class="btn btn-info"
-    type="button"
-    (click)="refreshDashboard()"
-    aria-label="Refresh user list">
-    Refresh
-</button> -->
+    <aside class="workspace__sidebar">
+      <section class="panel action-panel fade-up">
+        <div class="section-heading section-heading--tight">
+          <div>
+            <p class="section-heading__eyebrow">Create</p>
+            <h2>Add a Profile</h2>
+          </div>
+          <p class="section-heading__body">
+            Register a new player with their identity, preferred platform, and game list.
+          </p>
+        </div>
+        <app-user-form-component (userAdded)="refreshDashboard()"></app-user-form-component>
+      </section>
 
-</body>
+      <section class="panel action-panel fade-up">
+        <div class="section-heading section-heading--tight">
+          <div>
+            <p class="section-heading__eyebrow">Maintain</p>
+            <h2>Update a Profile</h2>
+          </div>
+          <p class="section-heading__body">
+            Refresh an existing profile when gamertags, bios, or libraries change.
+          </p>
+        </div>
+        <app-update-user-form-component (userUpdated)="refreshDashboard()"></app-update-user-form-component>
+      </section>
+
+      <section class="panel action-panel action-panel--danger fade-up">
+        <div class="section-heading section-heading--tight">
+          <div>
+            <p class="section-heading__eyebrow">Moderation</p>
+            <h2>Delete a Profile</h2>
+          </div>
+          <p class="section-heading__body">
+            Remove a profile by ID when you need to clean out test or invalid data.
+          </p>
+        </div>
+
+        <div class="delete-box">
+          <label for="deleteUserId">Profile ID</label>
+          <input #deleteUserId id="deleteUserId" type="number" min="1" placeholder="e.g. 21" />
+
+          @if (deleteError()) {
+            <p class="status-message status-message--error">{{ deleteError() }}</p>
+          }
+
+          @if (deleteSuccess()) {
+            <p class="status-message status-message--success">{{ deleteSuccess() }}</p>
+          }
+
+          <button
+            type="button"
+            class="delete-box__button"
+            (click)="submitDelete(deleteUserId.value); deleteUserId.value='';"
+            aria-label="Delete user">
+            Delete profile
+          </button>
+        </div>
+      </section>
+    </aside>
+  </section>
+</div>

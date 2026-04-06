@@ -1,25 +1,54 @@
-
 <form [formGroup]="updateUserForm" (ngSubmit)="onSubmit()" class="update-user-form">
-    <label for="id">User ID:</label>
-    <input id="id" formControlName="id" type="text" />
-    
-    <label for="firstName">First Name:</label>
-    <input id="firstName" formControlName="firstName" type="text" />
+  <div class="form-grid">
+    <label class="field field--full">
+      <span>User ID</span>
+      <input id="userId" formControlName="userId" type="number" min="1" placeholder="Profile to update" />
+    </label>
 
-    <label for="lastName">Last Name:</label>
-    <input id="lastName" formControlName="lastName" type="text" />
+    <label class="field">
+      <span>First name</span>
+      <input id="firstName" formControlName="firstName" type="text" placeholder="Optional" />
+    </label>
 
-    <label for="gamertag">Gamertag:</label>
-    <input id="gamertag" formControlName="gamertag" type="text" />
+    <label class="field">
+      <span>Last name</span>
+      <input id="lastName" formControlName="lastName" type="text" placeholder="Optional" />
+    </label>
 
-    <label for="consoleId">Preferred Console:</label>
-    <input id="consoleId" formControlName="consoleId" type="text" />
+    <label class="field">
+      <span>Gamertag</span>
+      <input id="gamertag" formControlName="gamertag" type="text" placeholder="Optional" />
+    </label>
 
-    <label for="aboutUser">About User:</label>
-    <input id="aboutUser" formControlName="aboutUser" type="text" />
+    <label class="field">
+      <span>Preferred console</span>
+      <input id="consoleId" formControlName="consoleId" type="number" min="1" placeholder="1-4" />
+    </label>
 
-    <label for="gameIds">Game IDs (comma separated):</label>
-    <input id="gameIds" formControlName="gameIds" type="text" />
+    <label class="field field--full">
+      <span>About this player</span>
+      <input id="aboutUser" formControlName="aboutUser" type="text" placeholder="Refresh the profile bio or status." />
+    </label>
 
-    <button type="submit" [disabled]="isSubmitting()">Update User</button>
+    <label class="field field--full">
+      <span>Game IDs</span>
+      <input id="gameIds" formControlName="gameIds" type="text" placeholder="1, 8, 14" />
+    </label>
+  </div>
+
+  <p class="form-helper">
+    Leave any field blank if you do not want to change it for the selected profile.
+  </p>
+
+  @if (errorMessaege()) {
+    <p class="form-message form-message--error">{{ errorMessaege() }}</p>
+  }
+
+  @if (successMessage()) {
+    <p class="form-message form-message--success">{{ successMessage() }}</p>
+  }
+
+  <button type="submit" class="form-submit" [disabled]="isSubmitting()">
+    {{ isSubmitting() ? 'Updating profile...' : 'Update profile' }}
+  </button>
 </form>

@@ -1,3 +1,79 @@
-form {
-    border: 20px solid #8A5188;
+:host {
+  display: block;
+  --form-accent: #8c5b2e;
+}
+
+.update-user-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field span {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.field input {
+  min-height: 3rem;
+  padding: 0.8rem 0.95rem;
+}
+
+.field--full {
+  grid-column: 1 / -1;
+}
+
+.form-helper {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.form-message {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+}
+
+.form-message--error {
+  background: rgba(172, 74, 61, 0.1);
+  color: var(--danger);
+}
+
+.form-message--success {
+  background: rgba(46, 106, 84, 0.1);
+  color: var(--success);
+}
+
+.form-submit {
+  min-height: 3.1rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--form-accent), #c38248);
+  color: #fff8f2;
+  font-weight: 700;
+  box-shadow: 0 16px 30px rgba(140, 91, 46, 0.18);
+}
+
+.form-submit:disabled {
+  opacity: 0.72;
+  cursor: wait;
+  transform: none;
+}
+
+@media (max-width: 720px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }

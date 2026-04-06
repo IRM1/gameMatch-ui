@@ -1,102 +1,64 @@
-# GamerMatch UI – Angular Frontend
+# GamerMatch UI
 
-This repository contains the **Angular frontend** for the GamerMatch application.  
-The UI allows users to create, browse, update, and delete GamerMatch profiles using the shared project API.
+Angular frontend for the GamerMatch MVP.
 
-**Branch:** `main`
+The UI now supports:
 
----
+- WSU-domain sign in and account creation
+- Tinder-style player discovery deck
+- mutual-match flow
+- in-app messaging for matched users
+- editable gamer profiles with console and game selection
 
-## Required Tools
+## Repos And Services
 
-To run this project locally, you must have the following installed:
+- UI code lives in [`mew-ui/`](./mew-ui)
+- backend API lives in [`IRM1/gamerMatch.api`](https://github.com/IRM1/gamerMatch.api)
+- database setup lives in [`IRM1/gamerMatch.main`](https://github.com/IRM1/gamerMatch.main/tree/main/DatabaseDesign)
 
-- Node.js  
-- npm  
-- Angular CLI  
-- Docker Desktop  
+The frontend expects:
 
-The backend API and database **must be running before starting the UI**.
+- MariaDB on `localhost:3308`
+- Spring Boot API on `http://localhost:8080/GamerMatch`
 
----
+## Local Run
 
-## How to Run the Application
+Recommended environment:
 
-You must run the components in this order:
+- Node.js 22 LTS
+- npm 10+
+- Angular CLI 20
 
-1. **Database (Docker)**
-2. **API Backend**
-3. **Angular UI**
+Start the stack in this order:
 
----
+1. Start the database from the `gamerMatch.main/DatabaseDesign` repo.
+2. Start the API from the `gamerMatch.api/demo` repo.
+3. Start the Angular app from [`mew-ui`](./mew-ui).
 
-## Step 1: Start the Database (Docker)
-
-The database Docker setup and instructions are located in the main project repository:
-
-**Database Instructions (README):**  
-https://github.com/WSU-kduncan/cs4900-m-e-w-industries/tree/main/DatabaseDesign#readme
-
-Follow the commands in that README to start the database using Docker.
-
-**The database must be running before starting the API.**
-
----
-
-## Step 2: Start the API Backend
-
-The API is maintained in a separate repository:
-
-**API Repository & README:**  
-https://github.com/WSU-kduncan/cs4900-api-m-e-w-industries
-
-Follow the commands in the API README to:
-
-- Pull from the correct branch  
-- Start the Spring Boot application  
-- Connect to the running database  
-
----
-
-## Step 3: Run the Angular UI
-
-Start the UI with:
+From [`mew-ui`](./mew-ui):
 
 ```bash
+npm install
 ng serve --proxy-config proxy.conf.json
 ```
-## Step 4: Open the application in your browser at:
 
-http://localhost:4200/
+Then open:
 
-## User Dashboard
+- `http://127.0.0.1:4200`
 
-This is the main page of the app, it displays all the users in the database in a list.
-If you scroll to the bottom, you will find three forms:
+## Current Product Surface
 
-### Add User
+- Auth: WSU-domain email login and signup
+- Discover: swipe-style matching deck with pass/like actions
+- Matches: mutual matches unlock the inbox
+- Messages: direct in-app chat between matched users
+- Profile: deck-style profile preview and editable gamer card
 
-- Fill in all fields and click "Add User" button to add user to database
+## Validation
 
-![AddUser](./mew-ui/images/addUserForm.png)
+Useful frontend checks:
 
-- Page will refresh and added user will appear at bottom of list
-
-![AddedUser](./mew-ui/images/addedUser.png)
-
-### Update User
-
-- Fill in all fields and click "Update User" button to update user information
-
-![UpdateUser](./mew-ui/images/updateUserForm.png)
-
-- Page will refresh and user information will be updated
-
-![UpdatedUser](./mew-ui/images/updatedUser.png)
-
-### Delete User
-
-- Fill in user Id number and press delete button
-- User profile will be deleted and page will refresh
-
-![DeleteUser](./mew-ui/images/deleteUserForm.png)
+```bash
+./node_modules/.bin/tsc -p tsconfig.app.json --noEmit
+./node_modules/.bin/ngc -p tsconfig.app.json
+```

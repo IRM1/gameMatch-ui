@@ -1,7 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { UpdateUserRequest, UserService } from '../../service/UserService.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-update-user-form-component',
@@ -12,15 +11,11 @@ import { Router } from '@angular/router';
   templateUrl: './update-user-form-component.html',
   styleUrl: './update-user-form-component.scss',
 })
-export class UpdateUserFormComponent implements OnInit{
-
-  ngOnInit(): void {
-    // Initialization logic
-  }
+export class UpdateUserFormComponent {
 
   private readonly fb = inject(FormBuilder);
   private readonly userService = inject(UserService);
-  private readonly router = inject(Router);
+  readonly userUpdated = output<void>();
 
   updateUserForm: FormGroup;
   isSubmitting = signal<boolean>(false);
@@ -33,7 +28,7 @@ export class UpdateUserFormComponent implements OnInit{
 
   private createForm(): FormGroup {
     return this.fb.group({
-      id: [''],
+      userId: [''],
       firstName: [''],
       lastName: [''],
       gamertag: [''],
@@ -59,7 +54,7 @@ export class UpdateUserFormComponent implements OnInit{
 
   private updateUser(formValue: any): void {
 
-    const updateRequestId = formValue.id;
+    const updateRequestId = Number(formValue.userId);
     const request: UpdateUserRequest = {
       firstName: formValue.firstName,
       lastName: formValue.lastName,
@@ -77,14 +72,7 @@ export class UpdateUserFormComponent implements OnInit{
         this.successMessage.set('User updated successfully.');
         this.isSubmitting.set(false);
         this.updateUserForm.reset();
-
-        this.router.navigateByUrl('/').then(success => {
-          if (!success) {
-            window.location.href = '/';
-          }
-        }).catch(() => {
-          window.location.href = '/';
-        });
+        this.userUpdated.emit();
       },
       error: (error) => {
         console.error('Error updating user:', error);

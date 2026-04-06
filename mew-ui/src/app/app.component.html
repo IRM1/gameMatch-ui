@@ -1,6 +1,646 @@
+@if (isBooting()) {
+  <main class="app-shell app-shell--center">
+    <section class="panel status-card">
+      <p class="status-card__eyebrow">Launching GamerMatch</p>
+      <h1>Restoring your session...</h1>
+      <p>We’re reconnecting your WSU gamer space and loading the local MVP services.</p>
+    </section>
+  </main>
+} @else if (!currentUser()) {
+  <main class="auth-shell">
+    <section class="auth-shell__story panel fade-up">
+      <div class="auth-brand">
+        <div class="auth-brand__logo">
+          <span>GM</span>
+        </div>
+        <div>
+          <p class="auth-shell__eyebrow">GamerMatch</p>
+          <h1>Campus gaming, matched beautifully.</h1>
+          <p class="auth-shell__lead">
+            Sign in to discover Wright State players, build your gamer profile, and turn mutual interest into real conversations.
+          </p>
+        </div>
+      </div>
 
-<!-- <app-user-card></app-user-card> -->
+      <div class="auth-preview">
+        <article class="auth-preview__card auth-preview__card--primary">
+          <div class="auth-preview__header">
+            <span class="auth-preview__badge">Live Match Flow</span>
+            <span class="auth-preview__status">WSU Verified</span>
+          </div>
+          <h2>Find your next squad fast</h2>
+          <p>Swipe through player cards, like the strongest fit, and open chat the moment a match is mutual.</p>
+          <div class="auth-preview__chips">
+            <span class="chip">Campus-only</span>
+            <span class="chip">Direct messaging</span>
+            <span class="chip">Shared game library</span>
+          </div>
+        </article>
 
-<app-dashboard-component></app-dashboard-component>
+        <article class="auth-preview__card auth-preview__card--secondary">
+          <p class="auth-preview__mini-label">Why students use it</p>
+          <div class="auth-preview__stats">
+            <div>
+              <strong>Profiles</strong>
+              <span>Show platform, games, and play style</span>
+            </div>
+            <div>
+              <strong>Matches</strong>
+              <span>Mutual likes unlock private chat</span>
+            </div>
+            <div>
+              <strong>Search</strong>
+              <span>Find teammates by game, name, or tag</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
 
-<router-outlet />
+    <section class="auth-shell__panel panel fade-up">
+      <div class="auth-shell__panel-head">
+        <div>
+          <p class="auth-form__eyebrow">Welcome</p>
+          <h2>{{ authMode() === 'login' ? 'Sign in to GamerMatch' : 'Create your account' }}</h2>
+        </div>
+        <p class="auth-shell__panel-copy">
+          {{ authMode() === 'login'
+            ? 'Use your Wright State email to get back into your player queue.'
+            : 'Set up your player card and start matching with the WSU gaming community.' }}
+        </p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" [class.is-active]="authMode() === 'login'" (click)="switchAuthMode('login')">
+          Sign In
+        </button>
+        <button type="button" [class.is-active]="authMode() === 'signup'" (click)="switchAuthMode('signup')">
+          Create Account
+        </button>
+      </div>
+
+      @if (authError()) {
+        <p class="banner banner--error">{{ authError() }}</p>
+      }
+
+      @if (authNotice()) {
+        <p class="banner banner--success">{{ authNotice() }}</p>
+      }
+
+      @if (authMode() === 'login') {
+        <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="signIn()">
+          <label class="field">
+            <span>WSU email</span>
+            <input formControlName="email" type="email" placeholder="you@wright.edu" />
+            <small class="field__hint">Use your Wright State email to keep the community campus-only.</small>
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input formControlName="password" type="password" placeholder="At least 8 characters" />
+          </label>
+
+          <button class="primary-button" type="submit" [disabled]="isSubmittingAuth() || !canSignIn()">
+            {{ isSubmittingAuth() ? 'Signing in...' : 'Enter GamerMatch' }}
+          </button>
+
+          <p class="auth-form__switch-copy">
+            New here?
+            <button type="button" class="auth-inline-button" (click)="switchAuthMode('signup')">
+              Create an account
+            </button>
+          </p>
+        </form>
+      } @else {
+        <form class="auth-form auth-form--signup" [formGroup]="signupForm" (ngSubmit)="signUp()">
+          <div class="field-grid">
+            <label class="field">
+              <span>First name</span>
+              <input formControlName="firstName" type="text" placeholder="Ava" />
+            </label>
+
+            <label class="field">
+              <span>Last name</span>
+              <input formControlName="lastName" type="text" placeholder="Robinson" />
+            </label>
+
+            <label class="field">
+              <span>Date of birth</span>
+              <input formControlName="dob" type="date" />
+            </label>
+
+            <label class="field">
+              <span>Gamertag</span>
+              <input formControlName="gamertag" type="text" placeholder="NovaHeart" />
+            </label>
+
+            <label class="field field--full">
+              <span>WSU email</span>
+              <input formControlName="email" type="email" placeholder="you@wright.edu" />
+              <small class="field__hint">Accepted domains: @wright.edu and @mail.wright.edu.</small>
+            </label>
+
+            <label class="field">
+              <span>Password</span>
+              <input formControlName="password" type="password" placeholder="At least 8 characters" />
+              <small class="field__hint">Choose at least 8 characters for your account password.</small>
+            </label>
+
+            <label class="field field--full">
+              <span>About you</span>
+              <input formControlName="aboutUser" type="text" placeholder="Ranked grinder, co-op healer, or late-night carry?" />
+            </label>
+
+            <div class="field field--full">
+              <span>Preferred console</span>
+              <div class="console-picker">
+                @for (console of consoleOptions; track console.id) {
+                  <button
+                    type="button"
+                    class="console-option"
+                    [class.is-selected]="signupForm.value.consoleId === console.id"
+                    (click)="signupForm.patchValue({ consoleId: console.id })">
+                    <strong>{{ console.label }}</strong>
+                    <small>{{ console.blurb }}</small>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="field field--full">
+              <span>Games you play</span>
+              <small class="field__hint">Choose the titles that should shape your discover feed and future matches.</small>
+
+              @if (isLoadingCatalog()) {
+                <p class="empty-copy">Loading the game catalog...</p>
+              } @else {
+                <div class="game-picker">
+                  @for (game of games(); track trackGameById($index, game)) {
+                    <button
+                      type="button"
+                      class="game-option"
+                      [class.is-selected]="isGameSelected('signup', game.gameId)"
+                      (click)="toggleGameSelection('signup', game.gameId)">
+                      {{ game.gameTitle }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <div class="selection-summary">
+                @for (title of selectedSignupGameTitles(); track title) {
+                  <span class="chip">{{ title }}</span>
+                } @empty {
+                  <span class="chip chip--muted">Choose at least one game</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <button class="primary-button" type="submit" [disabled]="isSubmittingAuth() || !canSignUp()">
+            {{ isSubmittingAuth() ? 'Creating account...' : 'Join the WSU queue' }}
+          </button>
+
+          <p class="auth-form__switch-copy">
+            Already have an account?
+            <button type="button" class="auth-inline-button" (click)="switchAuthMode('login')">
+              Sign in
+            </button>
+          </p>
+        </form>
+      }
+    </section>
+  </main>
+} @else {
+  <main class="workspace-shell">
+    <header class="workspace-topbar panel fade-up">
+      <div class="workspace-topbar__identity">
+        <div class="workspace-topbar__avatar">{{ getInitials(currentUser()) }}</div>
+        <div>
+          <p class="workspace-topbar__eyebrow">Signed in as</p>
+          <h1>{{ currentUser()?.firstName }} {{ currentUser()?.lastName }}</h1>
+          <p class="workspace-topbar__subtext">
+            {{ currentUser()?.gamertag }} · {{ getConsoleLabel(currentUser()?.consoleId) }}
+          </p>
+        </div>
+      </div>
+
+      <nav class="workspace-topbar__nav">
+        <button type="button" [class.is-active]="activeView() === 'discover'" (click)="activeView.set('discover')">
+          Discover
+        </button>
+        <button type="button" [class.is-active]="activeView() === 'matches'" (click)="activeView.set('matches')">
+          Matches
+        </button>
+        <button type="button" [class.is-active]="activeView() === 'profile'" (click)="activeView.set('profile')">
+          Profile
+        </button>
+      </nav>
+
+      <div class="workspace-topbar__actions">
+        <span class="workspace-topbar__badge">WSU-only access</span>
+        <button type="button" class="workspace-topbar__logout" (click)="signOut()">Sign out</button>
+      </div>
+    </header>
+
+    @if (workspaceError()) {
+      <p class="banner banner--error">{{ workspaceError() }}</p>
+    }
+
+    @if (workspaceNotice()) {
+      <p class="banner banner--success">{{ workspaceNotice() }}</p>
+    }
+
+    @if (activeView() === 'discover') {
+      <section class="view-panel panel fade-up">
+        <div class="section-head">
+          <div>
+            <p class="section-head__eyebrow">Discovery Deck</p>
+            <h2>Swipe-style matching for WSU players</h2>
+          </div>
+          <p>
+            Move through one profile at a time, pass when the fit is weak, and send a like when someone looks squad-ready.
+          </p>
+        </div>
+
+        <div class="discover-toolbar">
+          <form class="discover-toolbar__search" (ngSubmit)="searchPlayers(searchInput.value)">
+            <input #searchInput type="text" placeholder="Search by name, gamertag, or game title" />
+            <button type="submit" class="primary-button">
+              Search
+            </button>
+          </form>
+
+          <div class="discover-toolbar__stats">
+            <span>{{ discoverCount() }} players visible</span>
+            <span>{{ catalogCount() }} games in the catalog</span>
+            <span>{{ matchCount() }} matches unlocked</span>
+          </div>
+        </div>
+
+        @if (isLoadingDiscover()) {
+          <p class="empty-copy">Loading discoverable players...</p>
+        } @else if (discoverUsers().length === 0) {
+          <div class="discover-empty">
+            <p class="section-head__eyebrow">Queue Complete</p>
+            <h3>You’ve reached the end of the current deck.</h3>
+            <p>Search again, refresh your profile, or wait for more WSU players to join the queue.</p>
+            <button type="button" class="primary-button primary-button--compact" (click)="refreshDiscoverDeck()">
+              Refresh deck
+            </button>
+          </div>
+        } @else {
+          <div class="discover-experience">
+            <div class="discover-stage">
+              <div class="discover-stage__stack">
+                @for (queuedUser of queuedDiscoverUsers(); track trackUserById($index, queuedUser); let stackIndex = $index) {
+                  <article
+                    class="discover-card discover-card--stacked"
+                    [style.--stack-index]="stackIndex + 1">
+                    <div class="discover-card__stack-badge">Up next</div>
+                    <h3>{{ queuedUser.firstName }} {{ queuedUser.lastName }}</h3>
+                    <p class="discover-card__gamertag">{{ queuedUser.gamertag }}</p>
+                  </article>
+                }
+              </div>
+
+              @if (currentDiscoverUser(); as user) {
+                <article class="discover-card discover-card--spotlight">
+                  <div class="discover-card__wash"></div>
+
+                  <div class="discover-card__topline">
+                    <span class="discover-pill">WSU only</span>
+                    <span class="discover-pill discover-pill--accent">{{ currentDiscoverCompatibility() }}% compatible</span>
+                  </div>
+
+                  <div class="discover-card__hero">
+                    <div class="discover-card__portrait">{{ getInitials(user) }}</div>
+                    <div>
+                      <p class="discover-card__eyebrow">Profile #{{ user.userId }}</p>
+                      <h3>
+                        {{ user.firstName }} {{ user.lastName }}
+                        @if (getPlayerAge(user); as age) {
+                          <span>, {{ age }}</span>
+                        }
+                      </h3>
+                      <p class="discover-card__gamertag">{{ user.gamertag }}</p>
+                    </div>
+                  </div>
+
+                  <div class="discover-card__identity-row">
+                    <span class="discover-card__console">{{ getConsoleLabel(user.consoleId) }}</span>
+                    <span>{{ user.email }}</span>
+                    <span>{{ getGameTitles(user).length }} games tracked</span>
+                  </div>
+
+                  <p class="discover-card__headline">{{ getPlayerHeadline(user) }}</p>
+
+                  <p class="discover-card__about">
+                    {{ user.aboutUser || 'Ready to team up, compare libraries, and find the right squad.' }}
+                  </p>
+
+                  <div class="discover-card__section">
+                    <p>Shared games</p>
+                    <div class="discover-card__chips">
+                      @for (title of currentDiscoverSharedGames(); track title) {
+                        <span class="chip">{{ title }}</span>
+                      } @empty {
+                        <span class="chip chip--muted">No shared games yet</span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="discover-card__section">
+                    <p>Full library</p>
+                    <div class="discover-card__chips">
+                      @for (title of currentDiscoverLibrary(); track title) {
+                        <span class="chip">{{ title }}</span>
+                      } @empty {
+                        <span class="chip chip--muted">No games attached yet</span>
+                      }
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+
+            <aside class="discover-sidebar">
+              <article class="discover-insight">
+                <p class="section-head__eyebrow">Matching Flow</p>
+                <h3>Tinder-style actions, GamerMatch rules</h3>
+                <p>Pass removes this player from your current queue. Like sends interest to the backend and turns into a match when they like you back.</p>
+              </article>
+
+              <article class="discover-insight discover-insight--actions">
+                <button type="button" class="action-button action-button--pass" (click)="passCurrentUser()">
+                  <strong>Pass</strong>
+                  <span>Skip for now</span>
+                </button>
+
+                <button type="button" class="action-button action-button--like" (click)="likeCurrentUser()">
+                  <strong>Like</strong>
+                  <span>Send interest</span>
+                </button>
+              </article>
+
+              <article class="discover-insight discover-insight--metrics">
+                <div>
+                  <span>Queue left</span>
+                  <strong>{{ discoverCount() }}</strong>
+                </div>
+                <div>
+                  <span>Shared games</span>
+                  <strong>{{ currentDiscoverSharedGames().length }}</strong>
+                </div>
+                <div>
+                  <span>Unlocked matches</span>
+                  <strong>{{ matchCount() }}</strong>
+                </div>
+              </article>
+            </aside>
+          </div>
+        }
+      </section>
+    }
+
+    @if (activeView() === 'matches') {
+      <section class="messages-layout fade-up">
+        <article class="panel matches-panel">
+          <div class="section-head section-head--tight">
+            <div>
+              <p class="section-head__eyebrow">Matches</p>
+              <h2>Your inbox</h2>
+            </div>
+            <p>Mutual likes unlock messaging inside GamerMatch.</p>
+          </div>
+
+          @if (isLoadingMatches()) {
+            <p class="empty-copy">Loading matches...</p>
+          } @else if (matchCount() === 0) {
+            <p class="empty-copy">No matches yet. Head back to Discover and send a few likes.</p>
+          } @else {
+            <div class="match-list">
+              @for (match of matches(); track $index) {
+                @if (getCounterpartUser(match); as counterpart) {
+                  <button
+                    type="button"
+                    class="match-list__item"
+                    [class.is-active]="selectedMatchUserId() === counterpart.userId"
+                    (click)="selectMatch(counterpart.userId)">
+                    <div class="match-list__avatar">{{ getInitials(counterpart) }}</div>
+                    <div class="match-list__content">
+                      <strong>{{ counterpart.firstName }} {{ counterpart.lastName }}</strong>
+                      <span>{{ counterpart.gamertag }}</span>
+                    </div>
+                  </button>
+                }
+              }
+            </div>
+          }
+        </article>
+
+        <article class="panel conversation-panel">
+          @if (selectedMatch(); as selectedMatchRecord) {
+            @if (getCounterpartUser(selectedMatchRecord); as counterpart) {
+              <div class="conversation-panel__header">
+                <div>
+                  <p class="section-head__eyebrow">Conversation</p>
+                  <h2>{{ counterpart.firstName }} {{ counterpart.lastName }}</h2>
+                  <p>{{ counterpart.gamertag }} · {{ getConsoleLabel(counterpart.consoleId) }}</p>
+                </div>
+                <div class="conversation-panel__tags">
+                  @for (title of getGameTitles(counterpart); track title) {
+                    <span class="chip">{{ title }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="conversation-thread">
+                @if (isLoadingMessages()) {
+                  <p class="empty-copy">Loading conversation...</p>
+                } @else if (messages().length === 0) {
+                  <p class="empty-copy">No messages yet. Break the ice and start the session plan.</p>
+                } @else {
+                  @for (message of messages(); track trackMessageById($index, message)) {
+                    <article class="message-bubble" [class.message-bubble--mine]="message.sentByCurrentUser">
+                      <p>{{ message.messageBody }}</p>
+                      <span>{{ formatTimestamp(message.sentAt) }}</span>
+                    </article>
+                  }
+                }
+              </div>
+
+              <form class="message-composer" [formGroup]="messageForm" (ngSubmit)="sendMessage()">
+                <input formControlName="messageBody" type="text" placeholder="Send a message to your match..." />
+                <button type="submit" class="primary-button primary-button--compact" [disabled]="!canSendMessage()">
+                  Send
+                </button>
+              </form>
+            }
+          } @else {
+            <div class="conversation-empty">
+              <p class="section-head__eyebrow">Messages</p>
+              <h2>Select a match to open the conversation.</h2>
+              <p>Once you have a mutual match, GamerMatch keeps the conversation in one place.</p>
+            </div>
+          }
+        </article>
+      </section>
+    }
+
+    @if (activeView() === 'profile') {
+      <section class="profile-layout fade-up">
+        <article class="panel profile-summary">
+          <p class="section-head__eyebrow">Profile Preview</p>
+          <h2>This is how you appear in the deck</h2>
+
+          <article class="discover-card discover-card--profile-preview">
+            <div class="discover-card__wash"></div>
+
+            <div class="discover-card__topline">
+              <span class="discover-pill">Your card</span>
+              <span class="discover-pill">{{ getConsoleLabel(currentUser()?.consoleId) }}</span>
+            </div>
+
+            <div class="discover-card__hero">
+              <div class="discover-card__portrait">{{ getInitials(currentUser()) }}</div>
+              <div>
+                <p class="discover-card__eyebrow">WSU player profile</p>
+                <h3>
+                  {{ currentUser()?.firstName }} {{ currentUser()?.lastName }}
+                  @if (getPlayerAge(currentUser()); as age) {
+                    <span>, {{ age }}</span>
+                  }
+                </h3>
+                <p class="discover-card__gamertag">{{ currentUser()?.gamertag }}</p>
+              </div>
+            </div>
+
+            <p class="discover-card__headline">{{ getPlayerHeadline(currentUser()) }}</p>
+
+            <p class="discover-card__about">
+              {{ currentUser()?.aboutUser || 'Add a better bio so future matches know what kind of teammate you are.' }}
+            </p>
+
+            <div class="discover-card__section">
+              <p>Your game lineup</p>
+              <div class="discover-card__chips">
+                @for (title of getGameTitles(currentUser()); track title) {
+                  <span class="chip">{{ title }}</span>
+                } @empty {
+                  <span class="chip chip--muted">No games selected yet</span>
+                }
+              </div>
+            </div>
+          </article>
+
+          <dl class="profile-summary__facts">
+            <div>
+              <dt>WSU Email</dt>
+              <dd>{{ currentUser()?.email }}</dd>
+            </div>
+            <div>
+              <dt>Console</dt>
+              <dd>{{ getConsoleLabel(currentUser()?.consoleId) }}</dd>
+            </div>
+            <div>
+              <dt>Games</dt>
+              <dd>{{ getGameTitles(currentUser()).length }}</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="panel profile-editor">
+          <div class="section-head section-head--tight">
+            <div>
+              <p class="section-head__eyebrow">Edit profile</p>
+              <h2>Keep your player card current</h2>
+            </div>
+            <p>Update your identity, platform, and game library without leaving the app.</p>
+          </div>
+
+          <form class="profile-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+            <div class="field-grid">
+              <label class="field">
+                <span>First name</span>
+                <input formControlName="firstName" type="text" />
+              </label>
+
+              <label class="field">
+                <span>Last name</span>
+                <input formControlName="lastName" type="text" />
+              </label>
+
+              <label class="field">
+                <span>Date of birth</span>
+                <input formControlName="dob" type="date" />
+              </label>
+
+              <label class="field">
+                <span>Gamertag</span>
+                <input formControlName="gamertag" type="text" />
+              </label>
+
+              <label class="field field--full">
+                <span>About you</span>
+                <input formControlName="aboutUser" type="text" />
+              </label>
+
+              <div class="field field--full">
+                <span>Preferred console</span>
+                <div class="console-picker">
+                  @for (console of consoleOptions; track console.id) {
+                    <button
+                      type="button"
+                      class="console-option"
+                      [class.is-selected]="profileForm.value.consoleId === console.id"
+                      (click)="profileForm.patchValue({ consoleId: console.id })">
+                      <strong>{{ console.label }}</strong>
+                      <small>{{ console.blurb }}</small>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="field field--full">
+                <span>Games you play</span>
+                <small class="field__hint">Keep your game list fresh so the right teammates can find you.</small>
+
+                @if (isLoadingCatalog()) {
+                  <p class="empty-copy">Loading the game catalog...</p>
+                } @else {
+                  <div class="game-picker">
+                    @for (game of games(); track trackGameById($index, game)) {
+                      <button
+                        type="button"
+                        class="game-option"
+                        [class.is-selected]="isGameSelected('profile', game.gameId)"
+                        (click)="toggleGameSelection('profile', game.gameId)">
+                        {{ game.gameTitle }}
+                      </button>
+                    }
+                  </div>
+                }
+
+                <div class="selection-summary">
+                  @for (title of selectedProfileGameTitles(); track title) {
+                    <span class="chip">{{ title }}</span>
+                  } @empty {
+                    <span class="chip chip--muted">No games selected yet</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-form__actions">
+              <button type="submit" class="primary-button" [disabled]="!canSaveProfile()">Save profile</button>
+              <button type="button" class="ghost-button ghost-button--danger" (click)="deleteProfile()">
+                Delete account
+              </button>
+            </div>
+          </form>
+        </article>
+      </section>
+    }
+  </main>
+}

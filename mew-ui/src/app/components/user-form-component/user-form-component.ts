@@ -1,9 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { UserService, AddUserRequest } from '../../service/UserService.service';
-import { Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
@@ -15,11 +13,11 @@ import { HttpErrorResponse } from '@angular/common/http';
   templateUrl: './user-form-component.html',
   styleUrls: ['./user-form-component.scss'],
 })
-export class UserFormComponent implements OnInit {
+export class UserFormComponent {
 
   private readonly fb = inject(FormBuilder);
   private readonly userService = inject(UserService);
-  private readonly router = inject(Router);
+  readonly userAdded = output<void>();
 
   userForm: FormGroup;
   isSubmitting = signal<boolean>(false);
@@ -28,10 +26,6 @@ export class UserFormComponent implements OnInit {
 
   constructor() {
     this.userForm = this.createForm();
-  }
-
-  ngOnInit(): void {
-    // Initialization logic
   }
 
   private createForm(): FormGroup {
@@ -82,14 +76,7 @@ export class UserFormComponent implements OnInit {
         this.successMessage.set('User added successfully!');
         this.isSubmitting.set(false);
         this.userForm.reset();
-
-        this.router.navigateByUrl('/').then(success => {
-          if (!success) {
-            window.location.href = '/';
-          }
-        }).catch(() => {
-          window.location.href = '/';
-        });
+        this.userAdded.emit();
       },
       error: (err: HttpErrorResponse | any) => {
         console.error('create failed', err);

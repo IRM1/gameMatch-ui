@@ -1,11 +1,9 @@
-import { inject, Injectable, Input, signal, WritableSignal } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { inject, Injectable, signal, WritableSignal } from "@angular/core";
 import { catchError, map, Observable } from "rxjs";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { UserApiService } from "./UserApiService.service";
 
 export interface User {
-  id: number;
+  userId: number;
   firstName: string;
   lastName: string;
   dob: string;
@@ -41,8 +39,6 @@ export interface UpdateUserRequest {
 })
 
 export class UserService {
-  constructor(private http: HttpClient) {}
-
   UserCards : WritableSignal<User[]> = signal<User[]>([]);
   private UserApiService: UserApiService = inject(UserApiService);
 
